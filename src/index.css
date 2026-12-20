@@ -76,10 +76,12 @@ body {
 
 .animate-marquee-left {
   animation: marquee-left 36s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee-right {
   animation: marquee-right 36s linear infinite;
+  will-change: transform;
 }
 
 .marquee-paused:hover .animate-marquee-left,

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { NAV_ITEMS } from '../data/portfolioData';
 
-export default function Navbar() {
+export default function Navbar({ visible = true }) {
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeId, setActiveId] = useState('home');
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
+    let rafId = null;
+
     const handleScroll = () => {
+      rafId = null;
       const scrollY = window.scrollY;
       setScrolled(scrollY > 40);
 
@@ -27,12 +30,19 @@ export default function Navbar() {
       setActiveId(current);
     };
 
+    const scheduleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(handleScroll);
+      }
+    };
+
     handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+    window.addEventListener('scroll', scheduleScroll, { passive: true });
+    window.addEventListener('resize', scheduleScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleScroll);
+      window.removeEventListener('resize', scheduleScroll);
     };
   }, []);
 
@@ -47,7 +57,9 @@ export default function Navbar() {
     <>
       <nav
         aria-label="Main"
-        className={`fixed top-0 left-0 w-full z-50 h-[77.8px] transition-[transform,opacity,background-color,border-color,backdrop-filter] duration-500 ease-expo ${
+        className={`fixed top-0 left-0 w-full z-50 h-[77.8px] transition-[transform,opacity,background-color,border-color,backdrop-filter] duration-700 ease-expo ${
+          visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+        } ${
           scrolled
             ? 'bg-[#050505]/75 backdrop-blur-md border-b border-white/10'
             : 'bg-transparent border-b border-transparent'
@@ -58,8 +70,8 @@ export default function Navbar() {
             href="#home"
             className="text-xs md:text-sm font-bold tracking-[0.22em] uppercase text-white hover:opacity-80 transition-opacity"
           >
-            <span className="hidden md:inline">HASIBUL HASAN</span>
-            <span className="md:hidden">HASIBUL</span>
+            <span className="hidden md:inline">GOVARDHAN B</span>
+            <span className="md:hidden">GOVARDHAN</span>
           </a>
 
           <ul className="hidden md:flex items-center gap-7 lg:gap-9">

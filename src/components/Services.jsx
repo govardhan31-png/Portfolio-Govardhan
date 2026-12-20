@@ -14,7 +14,7 @@ export default function Services() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-end mb-12 md:mb-16">
           <h2 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[1.05] md:leading-[0.9] text-right uppercase heading-gradient">
-            WHAT WE
+            WHAT I
             <br />
             CAN DO
           </h2>

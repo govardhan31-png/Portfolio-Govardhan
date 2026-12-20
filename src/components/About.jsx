@@ -1,39 +1,69 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ABOUT_SEGMENTS, STACK_ITEMS, STACK_ROWS } from '../data/portfolioData';
 
 export default function About() {
   const sectionRef = useRef(null);
-  const [revealProgress, setRevealProgress] = useState(0);
-  const [introOffset, setIntroOffset] = useState(40);
+  const headingRef = useRef(null);
+  const wordRefs = useRef([]);
 
   useEffect(() => {
+    let rafId = null;
+    const totalWords = ABOUT_SEGMENTS.length;
+
     const updateScroll = () => {
+      rafId = null;
       const el = sectionRef.current;
       if (!el) return;
+
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
 
-      // Intro heading subtle vertical slide-in as section enters
+      // GPU-composited heading slide-in without React re-renders
       const entry = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.65)));
-      setIntroOffset((1 - entry) * 70);
+      const offset = (1 - entry) * 70;
+      if (headingRef.current) {
+        headingRef.current.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+      }
 
-      // Word-by-word reveal progress across the bio card
+      // Direct DOM opacity/color updates for 120fps word-by-word reveal
       const start = vh * 0.85;
       const end = vh * 0.25;
-      const raw = (start - rect.top) / (start - end + rect.height * 0.32);
-      setRevealProgress(Math.min(1, Math.max(0, raw)));
+      const progress = Math.min(
+        1,
+        Math.max(0, (start - rect.top) / (start - end + rect.height * 0.32))
+      );
+
+      for (let i = 0; i < totalWords; i++) {
+        const span = wordRefs.current[i];
+        if (!span) continue;
+        const wordStart = i / totalWords;
+        const wordEnd = (i + 3) / totalWords;
+        const local = Math.min(1, Math.max(0, (progress - wordStart) / (wordEnd - wordStart)));
+        span.style.opacity = (0.22 + local * 0.78).toFixed(3);
+        span.style.color =
+          local > 0.45
+            ? ABOUT_SEGMENTS[i].bold
+              ? '#ffffff'
+              : 'rgb(209, 213, 219)'
+            : 'rgb(82, 82, 91)';
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateScroll);
+      }
     };
 
     updateScroll();
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll, { passive: true });
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, []);
-
-  const totalWords = ABOUT_SEGMENTS.length;
 
   return (
     <section
@@ -49,8 +79,9 @@ export default function About() {
               ABOUT ME
             </p>
             <h2
-              style={{ transform: `translate3d(0, ${introOffset.toFixed(1)}px, 0)` }}
-              className="text-[18vw] md:text-[9rem] lg:text-[11rem] xl:text-[13rem] font-black tracking-tighter leading-[0.85] heading-gradient transition-transform duration-150 ease-out"
+              ref={headingRef}
+              style={{ transform: 'translate3d(0, 40px, 0)' }}
+              className="text-[18vw] md:text-[9rem] lg:text-[11rem] xl:text-[13rem] font-black tracking-tighter leading-[0.85] heading-gradient will-change-transform"
             >
               Intro
             </h2>
@@ -60,33 +91,20 @@ export default function About() {
           <div className="lg:col-span-7">
             <div className="rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-7 sm:p-10 md:p-12 lg:p-14">
               <p className="text-lg sm:text-xl md:text-2xl leading-[1.6] tracking-tight font-normal">
-                {ABOUT_SEGMENTS.map((seg, idx) => {
-                  const wordStart = idx / totalWords;
-                  const wordEnd = (idx + 3) / totalWords;
-                  const local = Math.min(
-                    1,
-                    Math.max(0, (revealProgress - wordStart) / (wordEnd - wordStart))
-                  );
-                  const opacity = 0.22 + local * 0.78;
-                  const color =
-                    local > 0.45
-                      ? seg.bold
-                        ? '#ffffff'
-                        : 'rgb(209, 213, 219)'
-                      : 'rgb(82, 82, 91)';
-
-                  return (
-                    <span
-                      key={idx}
-                      style={{ opacity, color }}
-                      className={`transition-colors duration-200 ${
-                        seg.bold ? 'font-semibold' : 'font-normal'
-                      }`}
-                    >
-                      {seg.text}{' '}
-                    </span>
-                  );
-                })}
+                {ABOUT_SEGMENTS.map((seg, idx) => (
+                  <span
+                    key={idx}
+                    ref={(el) => {
+                      wordRefs.current[idx] = el;
+                    }}
+                    style={{ opacity: 0.22, color: 'rgb(82, 82, 91)' }}
+                    className={`transition-colors duration-200 ${
+                      seg.bold ? 'font-semibold' : 'font-normal'
+                    }`}
+                  >
+                    {seg.text}{' '}
+                  </span>
+                ))}
               </p>
             </div>
           </div>

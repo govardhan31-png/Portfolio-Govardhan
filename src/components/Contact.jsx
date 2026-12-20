@@ -8,7 +8,7 @@ import {
   WHATSAPP_URL,
 } from '../data/portfolioData';
 import {
-  GooglePlayIcon,
+  InstagramIcon,
   LinkedInIcon,
   GitHubIcon,
   MailIcon,
@@ -55,8 +55,9 @@ export default function Contact() {
             </h2>
 
             <p className="text-sm sm:text-base text-gray-300 leading-relaxed max-w-lg">
-              Open for freelance work, contract roles and collaborations — React Native apps in
-              particular. WhatsApp gets the fastest reply.
+              Open for internships, engineering collaborations, and projects across Electrical &amp;
+              Electronics, Embedded Systems, IoT, and Software Development. WhatsApp gets the
+              fastest reply.
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -120,13 +121,13 @@ export default function Contact() {
                 </div>
                 <div className="flex items-center gap-3">
                   <a
-                    href={SOCIAL_LINKS.googlePlay}
+                    href={SOCIAL_LINKS.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Google Play"
+                    aria-label="Instagram"
                     className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white hover:text-black text-white flex items-center justify-center transition-colors"
                   >
-                    <GooglePlayIcon className="w-4 h-4" />
+                    <InstagramIcon className="w-4 h-4" />
                   </a>
                   <a
                     href={SOCIAL_LINKS.linkedin}
@@ -154,7 +155,7 @@ export default function Contact() {
 
         {/* Footer */}
         <footer className="mt-20 md:mt-24 border-t border-white/10 pt-6 text-xs text-gray-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p>© 2026 Hasibul Hasan. All rights reserved.</p>
+          <p>© 2026 Govardhan B. All rights reserved.</p>
 
           <nav
             aria-label="Footer"

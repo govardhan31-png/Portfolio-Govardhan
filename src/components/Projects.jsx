@@ -56,8 +56,8 @@ export default function Projects() {
 
           <div className="lg:col-span-6 lg:max-w-md lg:ml-auto space-y-6">
             <p className="text-sm md:text-base text-gray-400 leading-relaxed">
-              As a frontend developer using modern ideas, simplicity design and universal visual
-              identification tailored to dedicated and current market.
+              Hands-on Electrical &amp; Electronics, Embedded Systems, and IoT prototypes combining
+              sensors, microcontrollers, and software to solve real-world engineering problems.
             </p>
             <button
               type="button"
@@ -81,15 +81,12 @@ export default function Projects() {
               >
                 {/* Image Column */}
                 <div className={`lg:col-span-7 ${isImageRight ? 'lg:order-2' : 'lg:order-1'}`}>
-                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] aspect-[4/3]">
+                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] flex items-center justify-center">
                     <img
-                      ref={(el) => {
-                        imageRefs.current[idx] = el;
-                      }}
                       src={project.image}
                       alt={project.imageAlt}
                       loading="lazy"
-                      className="w-full h-[112%] -mt-[6%] object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-[opacity,transform] duration-700 ease-expo will-change-transform"
+                      className="w-full h-auto max-h-[600px] object-contain opacity-95 group-hover:opacity-100 transition-opacity duration-700 ease-expo"
                     />
                   </div>
                 </div>
